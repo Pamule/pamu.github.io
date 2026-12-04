@@ -98,7 +98,6 @@ canvas{display:block;image-rendering:auto;touch-action:none}
       <div class="opt"><span>Dźwięk</span><button class="sw" id="oSound"></button></div>
       <div class="opt"><span>Sterowanie dotykowe</span><select id="oTouch"><option value="auto">Automatycznie</option><option value="on">Zawsze włączone</option><option value="off">Wyłączone</option></select></div>
       <div class="opt"><span>Pełny ekran</span><button class="btn ghost" id="oFull">Przełącz</button></div>
-      <div class="opt"><span>Odblokuj wszystkie poziomy (tryb testowy)</span><button class="btn ghost" id="oUnlock">Odblokuj</button></div>
       <div class="opt"><span>Skasuj postęp i ranking</span><button class="btn danger" id="oReset">Resetuj</button></div>
     </section>
     <section class="tab how" id="t-how">
@@ -123,6 +122,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 <div class="ov" id="lock"><div class="box"><h2 id="lockTitle">Zamek</h2><div class="digits" id="digits"></div><div><button class="btn" id="okb">Otwórz</button><button class="btn ghost" id="cancelb">Zamknij</button></div><div id="lockmsg"></div><div class="small">Klawiatura: wpisz znaki · ←/→ wybór · ↑/↓ zmiana · Enter · Esc</div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Pauza</h2><div><button class="btn" id="pResume">Wznów</button></div><div><button class="btn ghost" id="pReset">Cofnij bloki w pokoju</button></div><div><button class="btn ghost" id="pRestart">Zacznij poziom od nowa</button></div><div><button class="btn danger" id="pExit">Wyjdź do menu</button></div></div></div>
 <div class="ov" id="journal"><div class="box"><h2>Dziennik</h2><div id="jbody"></div><button class="btn" id="jclose">Zamknij</button></div></div>
+<div class="ov" id="nameov" style="z-index:40;background:rgba(5,8,18,.92)"><div class="box"><h2>Witaj w Dziesięciu Kluczach!</h2><p style="margin:0 0 14px;color:#e9dcc0">Jak masz na imię? Ta nazwa pojawi się w rankingu.</p><input id="nameIn" type="text" maxlength="14" placeholder="Twoja nazwa" autocomplete="off" style="font-size:20px;text-align:center;padding:10px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%"><div id="nameErr" style="height:20px;color:#ff8a7a;font-size:13px;margin-top:6px"></div><button class="btn" id="nameGo">Zaczynam!</button></div></div>
 <div class="ov" id="result"><div class="box" id="rbox"></div></div>
 
 <script src="js/gfx_tiles.js"></script>
@@ -133,6 +133,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 <script src="js/levels_a.js"></script>
 <script src="js/levels_b.js"></script>
 <script src="js/levels_c.js"></script>
+<script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

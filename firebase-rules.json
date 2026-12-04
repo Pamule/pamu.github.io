@@ -1,0 +1,17 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "ranking": {
+      "$level": {
+        ".read": true,
+        ".indexOn": ["total"],
+        "$uid": {
+          ".write": "!data.exists() || newData.child('total').val() < data.child('total').val()",
+          ".validate": "newData.hasChildren(['name','total','secs','hints','ts']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 14 && newData.child('total').isNumber() && newData.child('total').val() >= 10 && newData.child('total').val() <= 86400 && newData.child('secs').isNumber() && newData.child('hints').isNumber() && newData.child('ts').isNumber() && $level.matches(/^([1-9]|10)$/)",
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,8 @@ KOMPUTER (Windows)
   Wypakuj cały ZIP do jednego folderu i kliknij start.bat. Gra otworzy się w przeglądarce.
   (Mac/Linux: otwórz index.html w przeglądarce.)
 
+RANKING ONLINE: patrz FIREBASE.txt
+
 TELEFON / TABLET (iPhone i Android) – trzy sposoby
   1) Ta sama sieć Wi-Fi: uruchom start-telefon.bat (wymaga Pythona), na telefonie otwórz adres,
      który wyświetli okno (np. http://192.168.0.12:8000).

@@ -1,0 +1,28 @@
+RANKING ONLINE – KONFIGURACJA (jednorazowo, ok. 5 minut, za darmo)
+===================================================================
+
+Strona na GitHub Pages jest statyczna, więc wyniki trzeba trzymać w zewnętrznej bazie.
+Używamy Firebase Realtime Database (plan darmowy Spark wystarcza z dużym zapasem).
+
+1. Wejdź na https://console.firebase.google.com i zaloguj się kontem Google.
+2. "Dodaj projekt" -> nazwa np. dziesiec-kluczy -> Google Analytics możesz wyłączyć.
+3. W menu po lewej: Build -> Realtime Database -> "Utwórz bazę danych".
+   Lokalizacja: europe-west1 (Belgia). Tryb: "zablokowany" (locked) – zaraz wkleisz reguły.
+4. Zakładka "Reguły": skasuj zawartość, wklej całość pliku firebase-rules.json, kliknij "Opublikuj".
+5. Zakładka "Dane": u góry zobaczysz adres bazy, np.
+     https://dziesiec-kluczy-default-rtdb.europe-west1.firebasedatabase.app
+6. Otwórz plik js/config.js i wpisz ten adres w databaseURL (w cudzysłowie, bez ukośnika na końcu).
+7. Wrzuć zmiany na GitHub (commit + push). Po minucie odśwież stronę (Ctrl+F5).
+
+Gotowe: po ukończeniu poziomu wynik trafia do wspólnego rankingu, a zakładka Ranking
+pokazuje graczy online ("● online").
+
+Co robią reguły:
+  - każdy może czytać ranking,
+  - każdy gracz ma jeden wpis na poziom (losowy identyfikator zapisany w jego przeglądarce),
+    który da się tylko POPRAWIĆ (lepszy czas), nie pogorszyć,
+  - baza przyjmuje tylko poprawnie sformatowane wpisy (nazwa do 14 znaków, czas 10 s – 24 h).
+
+Uwaga o oszustwach: gra działa w przeglądarce, więc zdeterminowana osoba może wysłać
+fałszywy wynik. Do zabawy ze znajomymi to wystarcza. Jeśli ktoś coś nabroi, usuń jego wpis
+w konsoli Firebase (zakładka Dane -> ranking -> numer poziomu -> wpis -> usuń).
