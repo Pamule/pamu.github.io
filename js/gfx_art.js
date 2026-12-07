@@ -59,6 +59,7 @@ Art.cycle=function(c,w,h,t,o){const s=o.s||0,n=o.n||2,a=o.a||'stone';Sh(c,20,36,
   if(a==='lever'){Rr(c,7,24,26,12,3,'#555a66');Rr(c,9,26,22,8,2,'#3a3e48');const ey=s?5:33;Ln(c,20,25,20,ey,'#b0b6c0',4.5);Ci(c,20,ey,5,s?'#3bb273':'#e0443a');Ci(c,20,25,4,'#222');Poly(c,s?[[28,10],[32,14],[24,14]]:[[28,18],[32,14],[24,14]],'rgba(255,255,255,.35)');}
   else if(a==='crystal'){El(c,20,34,12,4,'#4a4650');Poly(c,[[20,4],[31,16],[26,34],[14,34],[9,16]],CRYS[s%5]);Poly(c,[[20,4],[31,16],[20,20],[9,16]],'rgba(255,255,255,.4)');Ln(c,20,20,14,34,'rgba(255,255,255,.35)',1.5);El(c,20,18,14,14,'rgba(255,255,255,.08)');}
   else if(a==='dial'){Ci(c,20,22,15,'#3a3f48');Ci(c,20,22,12.5,'#d9c58a');c.fillStyle='#2a1f0e';c.font='bold 20px Consolas,monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(String(s),20,23);c.textBaseline='alphabetic';Poly(c,[[16,5],[24,5],[20,10]],'#c0392b');}
+  else if(a==='hand'){Rr(c,7,26,26,10,3,'#555a66');Rr(c,17,8,6,20,2,'#8a6a3a');Ci(c,20,8,6,s?'#3bb273':'#c99a3c');Ln(c,20,8,20+Math.cos(s*Math.PI/2*3)*0,8,'#222',1);const ang=-Math.PI/2+s*Math.PI*2/n;Ln(c,20,22,20+Math.cos(ang)*12,22+Math.sin(ang)*12,'#e8e0c0',3);Ci(c,20,22,3,'#222');}
   else{Rr(c,6,7,28,30,8,Gr(c,0,7,0,37,'#a9a9b3','#6e6e78'));Rr(c,9,9,22,10,6,'rgba(255,255,255,.2)');Rr(c,10,12,20,20,5,'#4b4b55');sym(c,s%6,20,22,7,o.ok?'#7CFC9A':'#f2c94c');}};
 Art.gate=function(c,w,h,t,o){const st=o.style||'stone';
   if(st==='iron'){Rc(c,0,0,w,h,'#2b2d33');for(let x=4;x<w;x+=9){Rr(c,x,2,4,h-4,1.5,'#7b818c');}Rc(c,0,h*.3,w,4,'#5a5f69');Rc(c,0,h*.7,w,4,'#5a5f69');}
@@ -94,3 +95,6 @@ Art.dig=function(c,w,h,t,o){if(o.done){El(c,20,26,13,8,'#2a1d10');El(c,20,24,9,5
 Art.item=function(c,w,h,t,o){const b=Math.sin(t*3+(o.x||0))*2;El(c,20,33,9,3,'rgba(0,0,0,.25)');
   c.fillStyle='rgba(255,255,200,'+(.2+.12*Math.sin(t*4))+')';c.beginPath();c.arc(20,22+b,15,0,7);c.fill();Art.icon(c,o.icon||'gem',6,6+b,28);
   c.fillStyle='rgba(255,255,255,.9)';const s=(t*2)%1;c.fillRect(8+s*4,10+b,2,2);c.fillRect(30-s*5,26+b,2,2);};
+
+Art.btn=function(c,w,h,t,o){Sh(c,20,35,13);Rr(c,6,22,28,13,4,'#4a4e5a');Rr(c,9,17+(o.on?4:0),22,12,5,o.on?'#3bb273':CRYS[(o.i||0)%5]);Rr(c,11,18+(o.on?4:0),18,4,2,'rgba(255,255,255,.35)');
+  if(o.lab!==undefined){c.fillStyle='#fff';c.font='bold 11px Consolas,monospace';c.textAlign='center';c.fillText(String(o.lab),20,28+(o.on?4:0));}};

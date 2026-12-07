@@ -17,12 +17,14 @@ Używamy Firebase Realtime Database (plan darmowy Spark wystarcza z dużym zapas
 Gotowe: po ukończeniu poziomu wynik trafia do wspólnego rankingu, a zakładka Ranking
 pokazuje graczy online ("● online").
 
-Co robią reguły:
-  - każdy może czytać ranking,
-  - każdy gracz ma jeden wpis na poziom (losowy identyfikator zapisany w jego przeglądarce),
-    który da się tylko POPRAWIĆ (lepszy czas), nie pogorszyć,
-  - baza przyjmuje tylko poprawnie sformatowane wpisy (nazwa do 14 znaków, czas 10 s – 24 h).
+Co robią reguły (WERSJA 2 – ranking ogólny):
+  - każdy może czytać listę graczy (players),
+  - każdy gracz ma jeden profil (losowy identyfikator w jego przeglądarce) z sumą punktów i listą map,
+    który da się tylko POWIĘKSZYĆ (punkty nie mogą spaść),
+  - baza przyjmuje tylko poprawnie sformatowane wpisy.
 
-Uwaga o oszustwach: gra działa w przeglądarce, więc zdeterminowana osoba może wysłać
-fałszywy wynik. Do zabawy ze znajomymi to wystarcza. Jeśli ktoś coś nabroi, usuń jego wpis
-w konsoli Firebase (zakładka Dane -> ranking -> numer poziomu -> wpis -> usuń).
+AKTUALIZACJA ze starej wersji: w Firebase -> Realtime Database -> Reguły wklej CAŁY nowy plik
+firebase-rules.json i kliknij "Opublikuj". Stary ranking (węzeł "ranking") możesz usunąć w zakładce Dane.
+
+Uwaga o oszustwach: gra działa w przeglądarce, więc zdeterminowana osoba może wysłać fałszywy wynik.
+Do zabawy ze znajomymi to wystarcza. Gdyby ktoś nabroił, usuń jego wpis w zakładce Dane -> players.

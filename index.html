@@ -87,6 +87,9 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 #rotate{display:none;position:fixed;inset:0;z-index:60;background:#070b18;color:#f2d98a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;gap:16px;font-size:20px;font-weight:700}
 #rotate.on{display:flex}#rotate .ph{font-size:70px;animation:rot 1.6s ease-in-out infinite}#rotate small{font-weight:400;color:#8b95b5;font-size:13px;max-width:300px}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+.rk{border:1px solid var(--line,#2a3350);border-radius:10px;margin-bottom:6px;overflow:hidden;background:rgba(255,255,255,.03)}
+.rk .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.rk .hd .p{width:30px;font-weight:700;color:#f2d98a}.rk .hd .nm{flex:1;font-weight:600}.rk .hd .st{color:#9aa4c0;font-size:13px}.rk .hd b{color:#f2d98a}
+.rk.me{border-color:#f2d98a}.rk .dt{display:none;padding:4px 12px 12px}.rk.open .dt{display:block}.rk .dt table{width:100%;font-size:13px}.rk .dt td,.rk .dt th{padding:3px 6px;text-align:left}
 </style>
 </head>
 <body>
@@ -95,7 +98,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
   <nav id="nav"><button data-t="levels" class="on">Poziomy</button><button data-t="rank">Ranking</button><button data-t="journal">Dziennik</button><button data-t="opts">Opcje</button><button data-t="how">Jak grać</button></nav>
   <main>
     <section class="tab on" id="t-levels"><div class="grid" id="grid"></div></section>
-    <section class="tab" id="t-rank"><h2>Ranking czasowy</h2><div class="chips" id="chips"></div><div id="rankbox"></div></section>
+    <section class="tab" id="t-rank"><h2>Ranking ogólny</h2><div id="rankbox"></div></section>
     <section class="tab" id="t-journal"><h2>Dziennik wskazówek</h2><div id="jlist"></div></section>
     <section class="tab" id="t-opts">
       <h2>Opcje</h2>
@@ -112,7 +115,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
       <p><b>Telefon / tablet:</b> gra działa poziomo. Przytrzymaj kciuk po lewej stronie ekranu i przeciągaj – pojawi się joystick (ruch także po przekątnych). Po prawej: AKCJA, ? (podpowiedź), Dz. (dziennik), II (pauza).</p><p><b>Zaklinowany blok?</b> Stań przy nim, zwrócony w jego stronę, i naciśnij akcję – blok zostanie odciągnięty o jedno pole.</p>
       <p><b>Wskazówki:</b> im wyższy poziom, tym mniej podpowiedzi i droższe (kara czasowa). Poziom 10 nie ma ich wcale.</p>
       <p><b>Dziennik:</b> po ukończeniu poziomu zapisuje się w nim wskazówka do kolejnych. Bez niej nie przejdziesz niektórych zamków!</p>
-      <p><b>Ranking:</b> wynik = czas gry + kary za podpowiedzi. Ranking zapisuje się na tym urządzeniu.</p>
+      <p><b>Znajdźki:</b> w meblach i przedmiotach (zwłaszcza przy ścianach) ukryte są drobiazgi, np. zardzewiały klucz. Które meble je kryją – za każdym razem losowo! Podejdź i naciśnij akcję. Liczą się do rankingu.</p><p><b>Ranking:</b> jeden ogólny. Punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo. Kliknij gracza, by zobaczyć jego mapy.</p>
     </section>
   </main>
 </div>
@@ -139,6 +142,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 <script src="js/levels_a.js"></script>
 <script src="js/levels_b.js"></script>
 <script src="js/levels_c.js"></script>
+<script src="js/levels_x.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>

@@ -2,14 +2,44 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "ranking": {
-      "$level": {
-        ".read": true,
-        ".indexOn": ["total"],
-        "$uid": {
-          ".write": "!data.exists() || newData.child('total').val() < data.child('total').val()",
-          ".validate": "newData.hasChildren(['name','total','secs','hints','ts']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 14 && newData.child('total').isNumber() && newData.child('total').val() >= 10 && newData.child('total').val() <= 86400 && newData.child('secs').isNumber() && newData.child('hints').isNumber() && newData.child('ts').isNumber() && $level.matches(/^([1-9]|10)$/)",
-          "$other": { ".validate": false }
+    "players": {
+      ".read": true,
+      ".indexOn": [
+        "pts"
+      ],
+      "$uid": {
+        ".write": "$uid.length >= 10 && $uid.length <= 30 && (!data.exists() || newData.child('pts').val() >= data.child('pts').val())",
+        ".validate": "newData.hasChildren(['name','pts','finds','done','ts']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 14 && newData.child('pts').isNumber() && newData.child('pts').val() >= 0 && newData.child('pts').val() <= 30000 && newData.child('finds').isNumber() && newData.child('finds').val() >= 0 && newData.child('finds').val() <= 200 && newData.child('done').isNumber() && newData.child('done').val() >= 0 && newData.child('done').val() <= 10 && newData.child('ts').isNumber()",
+        "name": {},
+        "pts": {},
+        "finds": {},
+        "done": {},
+        "ts": {},
+        "lv": {
+          "$l": {
+            ".validate": "$l.matches(/^([1-9]|10)$/) && newData.hasChildren(['p','t','h','f','m'])",
+            "p": {
+              ".validate": "newData.isNumber() && newData.val() <= 3000"
+            },
+            "t": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+            },
+            "h": {
+              ".validate": "newData.isNumber()"
+            },
+            "f": {
+              ".validate": "newData.isNumber()"
+            },
+            "m": {
+              ".validate": "newData.isNumber()"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }

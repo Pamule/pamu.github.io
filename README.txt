@@ -25,6 +25,9 @@ STEROWANIE
 ZASADY
   - Ukończenie poziomu odblokowuje następny.
   - Im wyższy poziom, tym mniej podpowiedzi i większa kara czasowa. Poziom 10 nie ma ich wcale.
-  - Wynik w rankingu = czas gry + kary za podpowiedzi. Ranking zapisuje się na urządzeniu.
+  - Poziomy są coraz dłuższe: łańcuchy mechanizmów (blok -> płyta -> dźwignia -> przyciski -> ...).
+  - W meblach (głównie przy ścianach) ukryte są ZNAJDŹKI – losowe przy każdym podejściu.
+  - JEDEN ranking ogólny: punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo.
+    Kliknięcie gracza pokazuje jego mapy, czasy i znajdźki.
   - Po każdym poziomie dostajesz wpis w Dzienniku (zakładka Dziennik / klawisz J).
     Niektóre zamki w kolejnych poziomach wymagają wskazówek z poprzednich.
