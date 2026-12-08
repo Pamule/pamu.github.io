@@ -30,14 +30,14 @@ Uwaga o oszustwach: gra działa w przeglądarce, więc zdeterminowana osoba moż
 Do zabawy ze znajomymi to wystarcza. Gdyby ktoś nabroił, usuń jego wpis w zakładce Dane -> players.
 
 
-=== LOGOWANIE (nick + hasło + PIN) – wersja 3 ===
-1) Firebase -> Authentication -> "Rozpocznij" -> zakładka "Metoda logowania" -> "E-mail/hasło" -> włącz pierwszą opcję -> Zapisz.
-   (Gra tworzy konta z fikcyjnym e-mailem nick@dziesieckluczy.game – nikt nie dostaje żadnych maili.)
-2) Klucz API: Ustawienia projektu (zębatka) -> Ogólne -> sekcja "Twoje aplikacje" -> dodaj aplikację internetową </> (jeśli jej nie ma)
-   -> skopiuj wartość apiKey ("AIza...").
-3) W js/config.js (na GitHubie edytuj ten plik ołówkiem) dopisz:
-     window.DK_CONFIG={ databaseURL:"https://...", apiKey:"AIza..." };
-4) Realtime Database -> Reguły: wklej NOWY firebase-rules.json (teraz zapis tylko dla zalogowanego właściciela konta) -> Opublikuj.
-Uwagi: hasła nie da się odzyskać (konto ma fikcyjny e-mail) – w razie zapomnienia gracz zakłada nowy nick,
-a stary usuwasz w Authentication -> Users i Realtime Database -> players.
-Dopóki apiKey jest pusty, gra działa jak dawniej (bez kont).
+=== LOGOWANIE (e-mail + nick + hasło + PIN) – wersja 4 ===
+1) Firebase -> Authentication -> Metoda logowania -> "E-mail/hasło" -> włączone.
+2) js/config.js:  window.DK_CONFIG={ databaseURL:"https://...", apiKey:"AIza..." };
+3) Realtime Database -> Reguły: wklej NOWY firebase-rules.json (doszły węzły nicks i pins) -> Opublikuj.
+Jak to działa:
+  - Rejestracja: e-mail (tylko do odzyskiwania hasła), nick widoczny w rankingu (unikalny), hasło min. 6 znaków, PIN 4 cyfry.
+  - Logowanie: e-mail + hasło + PIN. PIN jest sprawdzany w grze (zapisany jako skrót, tylko właściciel może go odczytać).
+  - "Nie pamiętam hasła": Firebase wysyła maila z linkiem do ustawienia nowego hasła. PIN się nie zmienia.
+  - Treść maila możesz zmienić: Authentication -> Szablony.
+  - Stare konta (nick zamiast e-maila) nadal się logują: wpisz nick w polu e-mail oraz stare hasło i PIN.
+Uwaga: PIN jest zabezpieczeniem po stronie gry (nie serwera), więc to dodatkowa blokada, nie twarda ochrona.
