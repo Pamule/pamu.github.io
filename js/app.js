@@ -132,7 +132,7 @@
       const j=await idp(reg?'signUp':'signInWithPassword',{email:legacy?fakeMail(mailIn):mailIn,password:legacy?pw+'#'+pin:pw,returnSecureToken:true});
       const uid=j.localId,ph=await pinHash(pin,uid);
       setSession(j,reg?nick:mailIn.split('@')[0]);
-      if(reg){try{await dbPut('/nicks/'+nickKey(nick),uid);}catch(e){try{await idp('delete',{idToken:j.idToken});}catch(x{}SV.auth=null;save();if(/Permission denied|PERMISSION_DENIED|HTTP 401|HTTP 403/i.test(e.message)){throw new Error('Ten nick jest już zajęty.');}throw new Error('Nie udało się zapisać nicku w Firebase. Sprawdź adres bazy i reguły. '+e.message);}await dbPut('/pins/'+uid,ph);}
+      if(reg){try{await dbPut('/nicks/'+nickKey(nick),uid);}catch(e){SV.auth=null;save();throw new Error('BŁĄD ZAPISU NICKU: '+(e.message||String(e)));}await dbPut('/pins/'+uid,ph);}
         await dbPut('/pins/'+uid,ph);}
       else{let pe=null;try{pe=await jfetch(DB+'/pins/'+uid+'.json?auth='+j.idToken);}catch(e){}
         if(pe&&pe!==ph){SV.auth=null;save();throw new Error('Zły PIN.');}if(!pe)try{await dbPut('/pins/'+uid,ph);}catch(e){}}
