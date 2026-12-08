@@ -10,7 +10,7 @@
   if(!SV.uid){SV.uid=Array.from({length:20},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');save();}
   /* ---- ranking online (Firebase Realtime Database przez REST) ---- */
   const CFG=window.DK_CONFIG||{},DB=(CFG.databaseURL||'').replace(/\/+$/,''),KEYAPI=CFG.apiKey||'',AUTH=!!(DB&&KEYAPI);
-  async function jfetch(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(t);}}
+  async function jfetch(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok){let m='';try{m=((await r.json())||{}).error||'';}catch(e){}throw new Error('HTTP '+r.status+(m?' – '+m:''));}return await r.json();}finally{clearTimeout(t);}}
   /* ---- konta: Firebase Authentication (e-mail wyliczany z nicku; hasło = hasło + PIN) ---- */
   const nickKey=n=>n.trim().toLowerCase(),mail=n=>nickKey(n)+'@dziesieckluczy.game',secret=(p,pin)=>p+'#'+pin;
   async function idp(ep,body){let r;try{r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+KEYAPI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){throw new Error('Brak połączenia z internetem.');}
@@ -23,6 +23,8 @@
   /* punkty za poziom: 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo względem czasu wzorcowego (par) */
   const calcPts=(l,total,finds)=>500+100*finds+Math.round(500*Math.max(0,Math.min(1,1-total/(2*(l.par||600)))));
   const myName=()=>((SV.auth?SV.auth.nick:(SV.opts.name||'Gracz')).trim()||'Gracz').slice(0,14);
+  function migrate(){let ch=false;LV.forEach(l=>{const d=SV.done[l.id];if(d&&d.pts===undefined){d.pts=calcPts(l,d.best||l.par*2,0);d.finds=0;d.fmax=0;d.secs=d.best;ch=true;}});if(ch)save();}
+  migrate();
   function profile(){const lv={};let pts=0,finds=0,done=0;LV.forEach(l=>{const d=SV.done[l.id];if(!d||d.pts===undefined)return;lv[l.id]={p:d.pts,t:Math.round(d.best),h:d.hints||0,f:d.finds||0,m:d.fmax||0};pts+=d.pts;finds+=d.finds||0;done++;});
     return {name:myName(),pts,finds,done,ts:Date.now(),lv};}
   async function fetchBoard(){const d=await jfetch(DB+'/players.json?orderBy=%22pts%22&limitToLast=50');return Object.keys(d||{}).map(k=>Object.assign({},d[k],{uid:k})).sort((a,b)=>b.pts-a.pts||b.finds-a.finds);}
@@ -63,7 +65,7 @@
     box.innerHTML='<div class="empty">Ładowanie rankingu online…</div>';
     fetchBoard().then(b=>{box.innerHTML='<div style="font-size:12px;color:var(--ok);margin-bottom:8px">● online</div>'+(b.length?b.map((r,i)=>rankRow(r,i,r.uid===meUid())).join(''):'<div class="empty">Nikt jeszcze nie ukończył mapy.</div>')+
         (b.some(r=>r.uid===meUid())||!SV.auth?(SV.auth?'':'<div style="color:var(--mut);font-size:12px;margin:10px 0">Zaloguj się (Opcje), aby pojawić się w rankingu.</div>'):'<div style="color:var(--mut);font-size:12px;margin:10px 0 4px">Twój wynik (poza pierwszymi 50):</div>'+rankRow(mine,-1,true))+foot+'<button class="btn ghost" id="rkRef">Odśwież</button>';$('rkRef').onclick=renderRank;bind();})
-      .catch(()=>local('Nie udało się połączyć z rankingiem online – pokazuję wyniki lokalne.'));}
+      .catch(e=>local('Nie udało się pobrać rankingu online ('+esc(e&&e.message||'brak połączenia')+') – pokazuję wyniki lokalne.'));}
   function journalItems(upto){return LV.filter(l=>l.secret&&SV.done[l.id]&&(upto===undefined||l.id<upto));}
   function journalHTML(upto){const it=journalItems(upto);if(!it.length)return '<div class="empty">Dziennik jest pusty. Ukończ poziom, aby dostać pierwszą wskazówkę.</div>';
     return it.map(l=>'<div class="note"><small>Z poziomu '+l.id+' – '+esc(l.name)+'</small><b>'+esc(l.secret.t)+'</b><br>'+esc(l.secret.x)+'</div>').join('');}
