@@ -8,7 +8,7 @@
         "pts"
       ],
       "$uid": {
-        ".write": "$uid.length >= 10 && $uid.length <= 30 && (!data.exists() || newData.child('pts').val() >= data.child('pts').val())",
+        ".write": "auth != null && auth.uid === $uid && (!data.exists() || newData.child('pts').val() >= data.child('pts').val())",
         ".validate": "newData.hasChildren(['name','pts','finds','done','ts']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 14 && newData.child('pts').isNumber() && newData.child('pts').val() >= 0 && newData.child('pts').val() <= 30000 && newData.child('finds').isNumber() && newData.child('finds').val() >= 0 && newData.child('finds').val() <= 200 && newData.child('done').isNumber() && newData.child('done').val() >= 0 && newData.child('done').val() <= 10 && newData.child('ts').isNumber()",
         "name": {},
         "pts": {},

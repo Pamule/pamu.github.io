@@ -102,7 +102,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
     <section class="tab" id="t-journal"><h2>Dziennik wskazówek</h2><div id="jlist"></div></section>
     <section class="tab" id="t-opts">
       <h2>Opcje</h2>
-      <div class="opt"><span>Nazwa gracza (do rankingu)</span><input type="text" id="oName" maxlength="14" placeholder="Gracz"></div>
+      <div class="opt"><span id="oAcc">Konto</span><button class="btn ghost" id="oLogout">Wyloguj</button></div>
       <div class="opt"><span>Dźwięk</span><button class="sw" id="oSound"></button></div>
       <div class="opt"><span>Sterowanie dotykowe</span><select id="oTouch"><option value="auto">Automatycznie</option><option value="on">Zawsze włączone</option><option value="off">Wyłączone</option></select></div>
       <div class="opt"><span>Pełny ekran</span><button class="btn ghost" id="oFull">Przełącz</button></div>
@@ -131,7 +131,12 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 <div class="ov" id="lock"><div class="box"><h2 id="lockTitle">Zamek</h2><div class="digits" id="digits"></div><div><button class="btn" id="okb">Otwórz</button><button class="btn ghost" id="cancelb">Zamknij</button></div><div id="lockmsg"></div><div class="small">Klawiatura: wpisz znaki · ←/→ wybór · ↑/↓ zmiana · Enter · Esc</div></div></div>
 <div class="ov" id="pause"><div class="box"><h2>Pauza</h2><div><button class="btn" id="pResume">Wznów</button></div><div><button class="btn ghost" id="pReset">Cofnij bloki w pokoju</button></div><div><button class="btn ghost" id="pRestart">Zacznij poziom od nowa</button></div><div><button class="btn danger" id="pExit">Wyjdź do menu</button></div></div></div>
 <div class="ov" id="journal"><div class="box"><h2>Dziennik</h2><div id="jbody"></div><button class="btn" id="jclose">Zamknij</button></div></div>
-<div class="ov" id="nameov" style="z-index:40;background:rgba(5,8,18,.92)"><div class="box"><h2>Witaj w Dziesięciu Kluczach!</h2><p style="margin:0 0 14px;color:#e9dcc0">Jak masz na imię? Ta nazwa pojawi się w rankingu.</p><input id="nameIn" type="text" maxlength="14" placeholder="Twoja nazwa" autocomplete="off" style="font-size:20px;text-align:center;padding:10px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%"><div id="nameErr" style="height:20px;color:#ff8a7a;font-size:13px;margin-top:6px"></div><button class="btn" id="nameGo">Zaczynam!</button></div></div>
+<div class="ov" id="nameov" style="z-index:40;background:rgba(5,8,18,.94)"><div class="box" style="width:min(400px,94vw)"><h2>Dziesięć Kluczy</h2><p id="authTxt" style="margin:0 0 10px;color:#e9dcc0;font-size:14px">Zaloguj się, aby zapisywać wyniki w rankingu.</p>
+<input id="auNick" type="text" maxlength="14" placeholder="Nick (litery, cyfry, _ -)" autocomplete="username" autocapitalize="off" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPass" type="password" maxlength="40" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 cyfry)" autocomplete="off" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<div id="nameErr" style="min-height:20px;color:#ff8a7a;font-size:13px;margin:6px 0"></div>
+<button class="btn" id="auLogin">Zaloguj</button><button class="btn" id="auReg">Załóż konto</button><br><button class="btn ghost" id="auGuest">Graj bez konta (bez rankingu)</button></div></div>
 <div class="ov" id="result"><div class="box" id="rbox"></div></div>
 
 <script src="js/gfx_tiles.js"></script>

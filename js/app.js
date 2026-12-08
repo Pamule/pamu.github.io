@@ -9,17 +9,31 @@
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV));}catch(e){}};
   if(!SV.uid){SV.uid=Array.from({length:20},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');save();}
   /* ---- ranking online (Firebase Realtime Database przez REST) ---- */
-  const DB=((window.DK_CONFIG||{}).databaseURL||'').replace(/\/+$/,'');
+  const CFG=window.DK_CONFIG||{},DB=(CFG.databaseURL||'').replace(/\/+$/,''),KEYAPI=CFG.apiKey||'',AUTH=!!(DB&&KEYAPI);
   async function jfetch(url,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);try{const r=await fetch(url,Object.assign({signal:c.signal},opt||{}));if(!r.ok)throw new Error('HTTP '+r.status);return await r.json();}finally{clearTimeout(t);}}
+  /* ---- konta: Firebase Authentication (e-mail wyliczany z nicku; hasło = hasło + PIN) ---- */
+  const nickKey=n=>n.trim().toLowerCase(),mail=n=>nickKey(n)+'@dziesieckluczy.game',secret=(p,pin)=>p+'#'+pin;
+  async function idp(ep,body){let r;try{r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+ep+'?key='+KEYAPI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});}catch(e){throw new Error('Brak połączenia z internetem.');}
+    const j=await r.json();if(!r.ok){const m=(j.error&&j.error.message)||'';throw new Error(/EMAIL_EXISTS/.test(m)?'Ten nick jest już zajęty.':/INVALID_LOGIN|EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_EMAIL/.test(m)?'Zły nick, hasło lub PIN.':/TOO_MANY/.test(m)?'Za dużo prób. Spróbuj za chwilę.':/OPERATION_NOT_ALLOWED/.test(m)?'Logowanie hasłem nie jest włączone w Firebase (patrz FIREBASE.txt).':/API key/i.test(m)?'Zły klucz API w js/config.js.':'Błąd logowania: '+m);}return j;}
+  function setSession(j,nick){SV.auth={nick,uid:j.localId,rt:j.refreshToken,it:j.idToken,exp:Date.now()+(+j.expiresIn||3600)*1000};save();}
+  async function token(){const a=SV.auth;if(!a)return null;if(a.exp-60000>Date.now())return a.it;
+    try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEYAPI,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});const j=await r.json();
+      if(!r.ok)throw 0;a.it=j.id_token;a.rt=j.refresh_token;a.exp=Date.now()+(+j.expires_in||3600)*1000;save();return a.it;}catch(e){return null;}}
+  const meUid=()=>SV.auth?SV.auth.uid:null;
   /* punkty za poziom: 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo względem czasu wzorcowego (par) */
   const calcPts=(l,total,finds)=>500+100*finds+Math.round(500*Math.max(0,Math.min(1,1-total/(2*(l.par||600)))));
-  const myName=()=>((SV.opts.name||'Gracz').trim()||'Gracz').slice(0,14);
+  const myName=()=>((SV.auth?SV.auth.nick:(SV.opts.name||'Gracz')).trim()||'Gracz').slice(0,14);
   function profile(){const lv={};let pts=0,finds=0,done=0;LV.forEach(l=>{const d=SV.done[l.id];if(!d||d.pts===undefined)return;lv[l.id]={p:d.pts,t:Math.round(d.best),h:d.hints||0,f:d.finds||0,m:d.fmax||0};pts+=d.pts;finds+=d.finds||0;done++;});
     return {name:myName(),pts,finds,done,ts:Date.now(),lv};}
-  async function fetchBoard(){const d=await jfetch(DB+'/players.json?orderBy=%22pts%22&limitToLast=25');return Object.keys(d||{}).map(k=>Object.assign({},d[k],{uid:k})).sort((a,b)=>b.pts-a.pts||b.finds-a.finds);}
-  async function submitOnline(){if(!DB)return null;
-    try{await jfetch(DB+'/players/'+SV.uid+'.json',{method:'PUT',body:JSON.stringify(profile())});}catch(e){return null;}
-    try{const b=await fetchBoard(),i=b.findIndex(r=>r.uid===SV.uid);return i>=0?i+1:'>25';}catch(e){return null;}}
+  async function fetchBoard(){const d=await jfetch(DB+'/players.json?orderBy=%22pts%22&limitToLast=50');return Object.keys(d||{}).map(k=>Object.assign({},d[k],{uid:k})).sort((a,b)=>b.pts-a.pts||b.finds-a.finds);}
+  async function putProfile(){const t=await token();if(!t)return false;try{await jfetch(DB+'/players/'+meUid()+'.json?auth='+t,{method:'PUT',body:JSON.stringify(profile())});return true;}catch(e){return false;}}
+  async function submitOnline(){if(!AUTH||!SV.auth)return null;
+    if(!await putProfile())return null;
+    try{const b=await fetchBoard(),i=b.findIndex(r=>r.uid===meUid());return i>=0?i+1:'>50';}catch(e){return null;}}
+  /* po zalogowaniu: dociągnij postęp z konta (na innym urządzeniu/po reinstalacji) i scal z lokalnym */
+  async function syncDown(replace){let d=null;try{d=await jfetch(DB+'/players/'+meUid()+'.json');}catch(e){}
+    if(replace)SV.done={};if(d&&d.lv)for(const id in d.lv){const x=d.lv[id],c=SV.done[id];if(!c||c.pts===undefined||x.p>c.pts)SV.done[id]={best:x.t,hints:x.h,pts:x.p,finds:x.f,fmax:x.m,secs:x.t};}
+    SV.owner=meUid();save();}
   const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(Math.floor(s)%60).padStart(2,'0');
   const unlocked=i=>i===0||!!SV.done[LV[i-1].id];
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -47,8 +61,8 @@
     const local=note=>{box.innerHTML='<div class="empty" style="margin-bottom:10px">'+note+'</div>'+rankRow(mine,-1,true)+foot;bind();};
     if(!DB){local('Ranking lokalny (tylko to urządzenie).');return;}
     box.innerHTML='<div class="empty">Ładowanie rankingu online…</div>';
-    fetchBoard().then(b=>{box.innerHTML='<div style="font-size:12px;color:var(--ok);margin-bottom:8px">● online</div>'+(b.length?b.map((r,i)=>rankRow(r,i,r.uid===SV.uid)).join(''):'<div class="empty">Nikt jeszcze nie ukończył mapy.</div>')+
-        (b.some(r=>r.uid===SV.uid)||!mine.done?'':'<div style="color:var(--mut);font-size:12px;margin:10px 0 4px">Twój wynik (poza pierwszą 25):</div>'+rankRow(mine,-1,true))+foot+'<button class="btn ghost" id="rkRef">Odśwież</button>';$('rkRef').onclick=renderRank;bind();})
+    fetchBoard().then(b=>{box.innerHTML='<div style="font-size:12px;color:var(--ok);margin-bottom:8px">● online</div>'+(b.length?b.map((r,i)=>rankRow(r,i,r.uid===meUid())).join(''):'<div class="empty">Nikt jeszcze nie ukończył mapy.</div>')+
+        (b.some(r=>r.uid===meUid())||!SV.auth?(SV.auth?'':'<div style="color:var(--mut);font-size:12px;margin:10px 0">Zaloguj się (Opcje), aby pojawić się w rankingu.</div>'):'<div style="color:var(--mut);font-size:12px;margin:10px 0 4px">Twój wynik (poza pierwszymi 50):</div>'+rankRow(mine,-1,true))+foot+'<button class="btn ghost" id="rkRef">Odśwież</button>';$('rkRef').onclick=renderRank;bind();})
       .catch(()=>local('Nie udało się połączyć z rankingiem online – pokazuję wyniki lokalne.'));}
   function journalItems(upto){return LV.filter(l=>l.secret&&SV.done[l.id]&&(upto===undefined||l.id<upto));}
   function journalHTML(upto){const it=journalItems(upto);if(!it.length)return '<div class="empty">Dziennik jest pusty. Ukończ poziom, aby dostać pierwszą wskazówkę.</div>';
@@ -60,7 +74,7 @@
   function enterFS(){if(!isTouch()||SV.opts.touch==='off')return;try{const e=document.documentElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,lock=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(x){}};
       if(rq&&!(document.fullscreenElement||document.webkitFullscreenElement)){const r=rq.call(e);if(r&&r.then)r.then(lock).catch(()=>{});}else lock();}catch(x){}}
   function leaveOrient(){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(x){}}
-  function startLevel(i){if(!nameOk(SV.opts.name)){askName(()=>startLevel(i));return;}curLevel=i;enterFS();$('menu').classList.add('hide');$('stage').classList.add('on');$('result').classList.remove('on');
+  function startLevel(i){if(!loggedIn()){askLogin(()=>startLevel(i));return;}curLevel=i;enterFS();$('menu').classList.add('hide');$('stage').classList.add('on');$('result').classList.remove('on');
     Eng.setOpts({sound:SV.opts.sound,touch:SV.opts.touch});
     Eng.start(LV[i],{onWin:res=>win(i,res),journal:()=>journalHTML(LV[i].id)});}
   function toMenu(){Eng.stop();leaveOrient();$('stage').classList.remove('on');$('menu').classList.remove('hide');$('result').classList.remove('on');showTab('levels');}
@@ -78,7 +92,7 @@
       (last?'<p style="color:#f2d98a">Zebrałeś wszystkie klucze. Dziękuję za grę!</p>':'')+
       '<div style="margin-top:12px">'+(last?'':'<button class="btn" id="rNext">Następny poziom</button>')+'<button class="btn ghost" id="rAgain">Zagraj jeszcze raz</button><button class="btn ghost" id="rMenu">Menu</button></div>';
     $('result').classList.add('on');
-    if(DB){const row=document.createElement('div');row.className='row';row.innerHTML='<span>Miejsce online</span><b id="rOn">…</b>';const rows=$('rbox').querySelectorAll('.row');rows[rows.length-1].after(row);
+    if(AUTH&&SV.auth){const row=document.createElement('div');row.className='row';row.innerHTML='<span>Miejsce online</span><b id="rOn">…</b>';const rows=$('rbox').querySelectorAll('.row');rows[rows.length-1].after(row);
       submitOnline().then(p=>{const e=$('rOn');if(e)e.textContent=p?'#'+p:'brak połączenia';});}
     if($('rNext'))$('rNext').onclick=()=>startLevel(i+1);$('rAgain').onclick=()=>startLevel(i);$('rMenu').onclick=toMenu;}
 
@@ -86,20 +100,37 @@
   $('pRestart').onclick=()=>{Eng.pause(false);startLevel(curLevel);};$('pExit').onclick=toMenu;
 
   /* ---- opcje ---- */
-  const oName=$('oName'),oSound=$('oSound'),oTouch=$('oTouch');
-  oName.value=SV.opts.name||'';oSound.classList.toggle('on',SV.opts.sound);oTouch.value=SV.opts.touch;
-  oName.oninput=()=>{SV.opts.name=oName.value;save();};
+  const oSound=$('oSound'),oTouch=$('oTouch');
+  oSound.classList.toggle('on',SV.opts.sound);oTouch.value=SV.opts.touch;
   oSound.onclick=()=>{SV.opts.sound=!SV.opts.sound;oSound.classList.toggle('on',SV.opts.sound);Eng.setOpts({sound:SV.opts.sound});save();if(SV.opts.sound)Eng.beep(660,.1,'triangle',.08);};
   oTouch.onchange=()=>{SV.opts.touch=oTouch.value;Eng.setOpts({touch:oTouch.value});save();};
   $('oFull').onclick=()=>{const d=document,e=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else(e.requestFullscreen||e.webkitRequestFullscreen||(()=>alert('Ta przeglądarka nie obsługuje pełnego ekranu. Na iPhonie użyj „Dodaj do ekranu początkowego”.'))).call(e);}catch(x){}};
   $('oReset').onclick=()=>{if(confirm('Na pewno skasować cały postęp? (Wynik online zostaje – baza nie pozwala go obniżyć.)')){SV.done={};SV.rank={};save();renderLevels();alert('Postęp skasowany.');}};
-  /* ---- pytanie o nazwę przy pierwszym wejściu ---- */
-  const nameOk=n=>(n||'').trim().length>=2;
-  function askName(then){const ov=$('nameov'),inp=$('nameIn');inp.value=SV.opts.name||'';ov.classList.add('on');setTimeout(()=>inp.focus(),50);
-    const go=()=>{const v=inp.value.trim().slice(0,14);if(v.length<2){$('nameErr').textContent='Wpisz co najmniej 2 znaki.';return;}SV.opts.name=v;oName.value=v;save();ov.classList.remove('on');if(then)then();};
-    $('nameGo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go();};}
-  oName.onchange=()=>{if(!nameOk(oName.value)){oName.value=SV.opts.name||'';}};
-  if(!nameOk(SV.opts.name))askName();
+  /* ---- logowanie ---- */
+  const loggedIn=()=>AUTH?!!(SV.auth||SV.guest):!!(SV.opts.name||'').trim();
+  function accUI(){const a=$('oAcc'),b=$('oLogout');if(!AUTH){a.textContent='Konto: ranking tylko lokalny';b.style.display='none';return;}b.style.display='';
+    if(SV.auth){a.textContent='Zalogowany: '+SV.auth.nick;b.textContent='Wyloguj';}else{a.textContent='Nie zalogowano (gra bez rankingu)';b.textContent='Zaloguj';}}
+  $('oLogout').onclick=()=>{if(SV.auth){if(!confirm('Wylogować?'))return;SV.auth=null;SV.guest=false;save();accUI();renderLevels();renderRank();askLogin();}else askLogin();};
+  let loginThen=null;
+  function askLogin(then){loginThen=then||null;const ov=$('nameov');
+    if(!AUTH){const n=prompt('Jak masz na imię? (nazwa do rankingu lokalnego)',SV.opts.name||'')||'';if(n.trim().length>=2){SV.opts.name=n.trim().slice(0,14);save();if(then)then();}return;}
+    $('nameErr').textContent='';$('auPass').value='';$('auPin').value='';$('auNick').value=SV.auth?SV.auth.nick:(SV.lastNick||'');ov.classList.add('on');setTimeout(()=>$('auNick').focus(),50);}
+  async function doAuth(reg){const nick=$('auNick').value.trim(),pw=$('auPass').value,pin=$('auPin').value,er=$('nameErr');
+    if(!/^[A-Za-z0-9_-]{3,14}$/.test(nick)){er.textContent='Nick: 3–14 znaków (litery bez polskich znaków, cyfry, _ lub -).';return;}
+    if(pw.length<4){er.textContent='Hasło musi mieć co najmniej 4 znaki.';return;}if(!/^\d{4}$/.test(pin)){er.textContent='PIN to dokładnie 4 cyfry.';return;}
+    er.style.color='#e9dcc0';er.textContent='Chwileczkę…';$('auLogin').disabled=$('auReg').disabled=true;
+    try{const j=await idp(reg?'signUp':'signInWithPassword',{email:mail(nick),password:secret(pw,pin),returnSecureToken:true});
+      const nm=reg?nick:nick; setSession(j,nm);SV.lastNick=nick;SV.guest=false;SV.opts.name=nm;
+      await syncDown(SV.owner&&SV.owner!==j.localId);
+      await putProfile(); /* nowy gracz od razu trafia do rankingu z zerami */
+      $('nameov').classList.remove('on');accUI();renderLevels();if($('t-rank').classList.contains('on'))renderRank();const t=loginThen;loginThen=null;if(t)t();}
+    catch(e){er.style.color='#ff8a7a';er.textContent=e.message||'Błąd.';}
+    $('auLogin').disabled=$('auReg').disabled=false;}
+  $('auLogin').onclick=()=>doAuth(false);$('auReg').onclick=()=>doAuth(true);
+  $('auGuest').onclick=()=>{SV.guest=true;SV.opts.name='Gracz';save();$('nameov').classList.remove('on');accUI();const t=loginThen;loginThen=null;if(t)t();};
+  ['auNick','auPass','auPin'].forEach(id=>$(id).onkeydown=e=>{if(e.key==='Enter')doAuth(false);});
+  accUI();if(AUTH&&SV.auth){token().then(t=>{if(t){syncDown(false).then(()=>{renderLevels();putProfile();});}else{SV.auth=null;save();accUI();}});}
+  if(!loggedIn())askLogin();
   addEventListener('keydown',e=>{if($('result').classList.contains('on')&&(e.code==='Enter')){const n=$('rNext')||$('rMenu');if(n)n.click();}});
 
   if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});

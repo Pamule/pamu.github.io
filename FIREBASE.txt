@@ -28,3 +28,16 @@ firebase-rules.json i kliknij "Opublikuj". Stary ranking (węzeł "ranking") mo�
 
 Uwaga o oszustwach: gra działa w przeglądarce, więc zdeterminowana osoba może wysłać fałszywy wynik.
 Do zabawy ze znajomymi to wystarcza. Gdyby ktoś nabroił, usuń jego wpis w zakładce Dane -> players.
+
+
+=== LOGOWANIE (nick + hasło + PIN) – wersja 3 ===
+1) Firebase -> Authentication -> "Rozpocznij" -> zakładka "Metoda logowania" -> "E-mail/hasło" -> włącz pierwszą opcję -> Zapisz.
+   (Gra tworzy konta z fikcyjnym e-mailem nick@dziesieckluczy.game – nikt nie dostaje żadnych maili.)
+2) Klucz API: Ustawienia projektu (zębatka) -> Ogólne -> sekcja "Twoje aplikacje" -> dodaj aplikację internetową </> (jeśli jej nie ma)
+   -> skopiuj wartość apiKey ("AIza...").
+3) W js/config.js (na GitHubie edytuj ten plik ołówkiem) dopisz:
+     window.DK_CONFIG={ databaseURL:"https://...", apiKey:"AIza..." };
+4) Realtime Database -> Reguły: wklej NOWY firebase-rules.json (teraz zapis tylko dla zalogowanego właściciela konta) -> Opublikuj.
+Uwagi: hasła nie da się odzyskać (konto ma fikcyjny e-mail) – w razie zapomnienia gracz zakłada nowy nick,
+a stary usuwasz w Authentication -> Users i Realtime Database -> players.
+Dopóki apiKey jest pusty, gra działa jak dawniej (bez kont).
