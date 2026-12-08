@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Dziesięć Kluczy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dziesięć Kluczy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#0b1020;--card:#161c33;--card2:#1e2645;--gold:#e8c35a;--gold2:#f6e3a1;--txt:#eef1fa;--mut:#8b95b5;--ok:#6ee7a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font-family:inherit}
+.btn{background:linear-gradient(#f0cf6a,#c9a24b);border:0;border-radius:10px;color:#2b2118;font-weight:700;cursor:pointer;padding:10px 18px;font-size:15px;box-shadow:0 3px 0 #8a6a22}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6a22}
+.btn.ghost{background:#252d4f;color:var(--txt);box-shadow:0 3px 0 #131830}
+.btn.danger{background:linear-gradient(#e06a5a,#b8402f);color:#fff;box-shadow:0 3px 0 #70241a}
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(1200px 700px at 70% -10%,#2a2f66 0,transparent 60%),radial-gradient(900px 600px at 0% 110%,#2a4a5f 0,transparent 55%),var(--bg);overflow-y:auto}
+#menu.hide{display:none}
+header{text-align:center;padding:calc(22px + env(safe-area-inset-top)) 16px 6px}
+h1{margin:0;font-size:clamp(34px,7vw,64px);letter-spacing:.06em;font-weight:800;background:linear-gradient(#fff3c4,#e8c35a 60%,#b8832a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 6px 30px rgba(232,195,90,.25)}
+.sub{color:var(--mut);margin-top:4px;letter-spacing:.2em;font-size:12px;text-transform:uppercase}
+.keys{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
+.keys i{width:10px;height:10px;border-radius:50%;background:#33406e}.keys i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+nav{display:flex;gap:6px;justify-content:center;padding:14px 10px 0;flex-wrap:wrap}
+nav button{background:var(--card);border:1px solid #2b3560;color:var(--mut);padding:10px 20px;border-radius:12px 12px 0 0;font-size:15px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--card2);color:var(--gold2);border-bottom-color:var(--card2)}
+main{flex:1;background:var(--card2);margin:0 auto;width:min(1040px,100%);padding:20px 18px calc(30px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;min-height:340px}
+.tab{display:none}.tab.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.lv{min-height:140px;padding:12px 10px}.lv .n{font-size:30px}}
+.lv{position:relative;border-radius:16px;padding:14px 14px 12px;background:var(--card);border:2px solid #2b3560;cursor:pointer;transition:transform .12s,border-color .12s;min-height:154px;display:flex;flex-direction:column;overflow:hidden}
+.lv:hover{transform:translateY(-3px);border-color:var(--gold)}
+.lv .bar{position:absolute;left:0;top:0;right:0;height:6px}
+.lv .n{font-size:38px;font-weight:800;line-height:1;margin-top:6px}
+.lv .t{font-weight:700;margin-top:6px;font-size:15px}.lv .d{color:var(--mut);font-size:12px;margin-top:3px;flex:1}
+.lv .f{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12px;color:var(--mut)}
+.star{color:#4a557f;letter-spacing:2px}.star b{color:var(--gold);font-weight:400}
+.lv.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.7)}.lv.locked:hover{transform:none;border-color:#2b3560}
+.lv.done{border-color:#3b8a5a}.lv .ck{position:absolute;right:12px;top:14px;font-size:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{background:var(--card);border:1px solid #2b3560;color:var(--txt);width:44px;height:44px;border-radius:12px;font-weight:700;font-size:16px;cursor:pointer}
+.chip.on{background:var(--gold);color:#2b2118;border-color:var(--gold)}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:left;border-bottom:1px solid #2b3560}th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+tr.me td{color:var(--gold2);font-weight:700}
+h2{margin:0 0 12px;font-size:20px;color:var(--gold2)}h3{margin:18px 0 8px;font-size:15px;color:var(--gold2)}
+.note{background:var(--card);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin:0 0 10px;line-height:1.5;font-size:14px}.note small{color:var(--mut);display:block;margin-bottom:4px;font-size:12px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+.opt input[type=text],.opt select{background:#0e1428;color:var(--txt);border:1px solid #33406e;border-radius:8px;padding:9px 10px;font-size:15px;min-width:160px}
+.sw{width:52px;height:30px;border-radius:15px;background:#33406e;position:relative;cursor:pointer;border:0}.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.15s}.sw.on{background:var(--ok)}.sw.on::after{left:25px}
+.how p{margin:6px 0;line-height:1.55;font-size:14px}.how kbd{background:#0e1428;border:1px solid #33406e;border-radius:6px;padding:1px 7px;font-size:13px}
+.empty{color:var(--mut);padding:18px 4px}
+/* ---------- gra ---------- */
+#stage{position:fixed;inset:0;background:#05070d;display:none;align-items:center;justify-content:center}
+#stage.on{display:flex}
+canvas{display:block;image-rendering:auto;touch-action:none}
+.ov{position:fixed;inset:0;background:rgba(5,8,18,.78);display:none;align-items:center;justify-content:center;z-index:20;padding:14px}.ov.on{display:flex}
+.box{background:#2b2118;border:3px solid #c9a24b;border-radius:16px;padding:22px 28px;text-align:center;box-shadow:0 12px 50px #000;max-width:min(520px,94vw);max-height:90vh;overflow:auto}
+.box h2{color:#f2d98a;margin:0 0 14px}.box .btn{margin:5px}
+.digits{display:flex;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}.col button{width:54px;height:32px;font-size:16px;padding:0;background:#c9a24b;border:0;border-radius:6px;color:#2b2118;font-weight:700;cursor:pointer}
+.dg{width:54px;height:68px;line-height:68px;font-size:40px;background:#0e0a06;border:2px solid #c9a24b;border-radius:8px;color:#f2d98a;font-family:Consolas,monospace}.col.sel .dg{border-color:#fff}
+#lockmsg{height:22px;margin-top:8px;color:#ff8a7a;font-size:14px}.small{font-size:12px;color:#b9a577;margin-top:6px}
+#jbody{text-align:left;min-width:min(420px,80vw)}
+#result .big{font-size:44px;font-weight:800;color:var(--ok);margin:0 0 6px}#result .row{display:flex;justify-content:space-between;gap:30px;padding:6px 0;border-bottom:1px solid #4a3a28}
+/* ---------- sterowanie dotykowe ---------- */
+#touch{display:none;position:fixed;inset:0;z-index:10;pointer-events:none}
+#touch.show{display:block}
+#joy{position:absolute;left:0;bottom:0;width:46vw;height:78vh;pointer-events:auto;touch-action:none}
+#joyGhost{position:absolute;left:calc(26px + env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;border:2px dashed rgba(255,255,255,.28);background:rgba(20,26,50,.28);pointer-events:none;transition:opacity .15s}
+#joyGhost::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.22)}
+#joyBase{display:none;position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background:rgba(20,26,50,.5);pointer-events:none}
+#joyBase.on{display:block}
+#joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e8c35a 60%,#b8832a);box-shadow:0 3px 10px rgba(0,0,0,.5);transform:translate(-50%,-50%)}
+.acts{position:absolute;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,46px);gap:7px;pointer-events:auto}
+.acts button{height:46px;border:2px solid rgba(255,255,255,.35);background:rgba(20,26,50,.72);color:#fff;border-radius:14px;font-size:15px;font-weight:700;touch-action:none;-webkit-user-select:none;padding:0}
+.acts button:active{background:rgba(232,195,90,.75);color:#2b2118}
+.acts #bAct{grid-column:1/4;height:66px;border-radius:40px;background:rgba(232,195,90,.8);color:#2b2118;font-size:19px}
+@media (min-height:700px){.acts{grid-template-columns:repeat(3,58px);gap:9px}.acts button{height:58px}.acts #bAct{height:84px;font-size:22px}#joyGhost{width:130px;height:130px}}
+#rotate{display:none;position:fixed;inset:0;z-index:60;background:#070b18;color:#f2d98a;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;gap:16px;font-size:20px;font-weight:700}
+#rotate.on{display:flex}#rotate .ph{font-size:70px;animation:rot 1.6s ease-in-out infinite}#rotate small{font-weight:400;color:#8b95b5;font-size:13px;max-width:300px}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+.rk{border:1px solid var(--line,#2a3350);border-radius:10px;margin-bottom:6px;overflow:hidden;background:rgba(255,255,255,.03)}
+.rk .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.rk .hd .p{width:30px;font-weight:700;color:#f2d98a}.rk .hd .nm{flex:1;font-weight:600}.rk .hd .st{color:#9aa4c0;font-size:13px}.rk .hd b{color:#f2d98a}
+.rk.me{border-color:#f2d98a}.rk .dt{display:none;padding:4px 12px 12px}.rk.open .dt{display:block}.rk .dt table{width:100%;font-size:13px}.rk .dt td,.rk .dt th{padding:3px 6px;text-align:left}
+</style>
+</head>
+<body>
+<div id="menu">
+  <header><h1>DZIESIĘĆ KLUCZY</h1><div class="sub">Przygoda · Zagadki · Ucieczka</div><div class="keys" id="keys"></div></header>
+  <nav id="nav"><button data-t="levels" class="on">Poziomy</button><button data-t="rank">Ranking</button><button data-t="journal">Dziennik</button><button data-t="opts">Opcje</button><button data-t="how">Jak grać</button></nav>
+  <main>
+    <section class="tab on" id="t-levels"><div class="grid" id="grid"></div></section>
+    <section class="tab" id="t-rank"><h2>Ranking ogólny</h2><div id="rankbox"></div></section>
+    <section class="tab" id="t-journal"><h2>Dziennik wskazówek</h2><div id="jlist"></div></section>
+    <section class="tab" id="t-opts">
+      <h2>Opcje</h2>
+      <div class="opt"><span id="oAcc">Konto</span><button class="btn ghost" id="oLogout">Wyloguj</button></div>
+      <div class="opt"><span>Dźwięk</span><button class="sw" id="oSound"></button></div>
+      <div class="opt"><span>Sterowanie dotykowe</span><select id="oTouch"><option value="auto">Automatycznie</option><option value="on">Zawsze włączone</option><option value="off">Wyłączone</option></select></div>
+      <div class="opt"><span>Pełny ekran</span><button class="btn ghost" id="oFull">Przełącz</button></div>
+      <div class="opt"><span>Skasuj postęp i ranking</span><button class="btn danger" id="oReset">Resetuj</button></div>
+    </section>
+    <section class="tab how" id="t-how">
+      <h2>Jak grać</h2>
+      <p><b>Cel:</b> w każdym z 10 poziomów znajdź przedmioty, rozwiąż zagadki i uciekaj. Ukończenie poziomu odblokowuje następny.</p>
+      <p><b>Komputer:</b> <kbd>W A S D</kbd> lub strzałki – ruch (także po skosie, np. W+D) · <kbd>E</kbd> / <kbd>Spacja</kbd> – działaj, czytaj, rozmawiaj · <kbd>H</kbd> – podpowiedź (dwa razy) · <kbd>J</kbd> – dziennik · <kbd>P</kbd> – pauza · <kbd>M</kbd> – dźwięk.</p>
+      <p><b>Telefon / tablet:</b> gra działa poziomo. Przytrzymaj kciuk po lewej stronie ekranu i przeciągaj – pojawi się joystick (ruch także po przekątnych). Po prawej: AKCJA, ? (podpowiedź), Dz. (dziennik), II (pauza).</p><p><b>Zaklinowany blok?</b> Stań przy nim, zwrócony w jego stronę, i naciśnij akcję – blok zostanie odciągnięty o jedno pole.</p>
+      <p><b>Wskazówki:</b> im wyższy poziom, tym mniej podpowiedzi i droższe (kara czasowa). Poziom 10 nie ma ich wcale.</p>
+      <p><b>Dziennik:</b> po ukończeniu poziomu zapisuje się w nim wskazówka do kolejnych. Bez niej nie przejdziesz niektórych zamków!</p>
+      <p><b>Znajdźki:</b> w meblach i przedmiotach (zwłaszcza przy ścianach) ukryte są drobiazgi, np. zardzewiały klucz. Które meble je kryją – za każdym razem losowo! Podejdź i naciśnij akcję. Liczą się do rankingu.</p><p><b>Ranking:</b> jeden ogólny. Punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo. Kliknij gracza, by zobaczyć jego mapy.</p>
+    </section>
+  </main>
+</div>
+
+<div id="stage"><canvas id="c"></canvas></div>
+
+<div id="touch">
+  <div id="joyGhost"></div><div id="joy"></div><div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="acts"><button id="bPause">II</button><button id="bJ">Dz.</button><button id="bHint">?</button><button id="bAct">AKCJA</button></div>
+</div>
+<div id="rotate"><div class="ph">&#128241;</div><div>Obróć telefon poziomo</div><small>Gra działa tylko w poziomie. Na iPhonie dodaj grę do ekranu głównego, aby zniknęły paski przeglądarki.</small></div>
+
+<div class="ov" id="lock"><div class="box"><h2 id="lockTitle">Zamek</h2><div class="digits" id="digits"></div><div><button class="btn" id="okb">Otwórz</button><button class="btn ghost" id="cancelb">Zamknij</button></div><div id="lockmsg"></div><div class="small">Klawiatura: wpisz znaki · ←/→ wybór · ↑/↓ zmiana · Enter · Esc</div></div></div>
+<div class="ov" id="pause"><div class="box"><h2>Pauza</h2><div><button class="btn" id="pResume">Wznów</button></div><div><button class="btn ghost" id="pReset">Cofnij bloki w pokoju</button></div><div><button class="btn ghost" id="pRestart">Zacznij poziom od nowa</button></div><div><button class="btn danger" id="pExit">Wyjdź do menu</button></div></div></div>
+<div class="ov" id="journal"><div class="box"><h2>Dziennik</h2><div id="jbody"></div><button class="btn" id="jclose">Zamknij</button></div></div>
+<div class="ov" id="nameov" style="z-index:40;background:rgba(5,8,18,.94)"><div class="box" style="width:min(400px,94vw)"><h2>Dziesięć Kluczy</h2><p id="authTxt" style="margin:0 0 10px;color:#e9dcc0;font-size:14px">Zaloguj się, aby zapisywać wyniki w rankingu.</p>
+<input id="auMail" type="email" maxlength="80" placeholder="E-mail" autocomplete="email" autocapitalize="off" style="font-size:17px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auNick" type="text" maxlength="14" placeholder="Nick w rankingu (3–14 znaków)" autocomplete="nickname" autocapitalize="off" style="font-size:17px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPass" type="password" maxlength="40" placeholder="Hasło (min. 6 znaków)" autocomplete="current-password" style="font-size:17px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 cyfry)" autocomplete="off" style="font-size:17px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<div id="nameErr" style="min-height:20px;color:#ff8a7a;font-size:13px;margin:6px 0"></div>
+<button class="btn" id="auGo">Zaloguj</button><br><a href="#" id="auMode" style="color:#f2d98a;font-size:14px">Nie mam konta – załóż</a> · <a href="#" id="auForgot" style="color:#f2d98a;font-size:14px">Nie pamiętam hasła</a><br><button class="btn ghost" id="auGuest" style="margin-top:10px">Graj bez konta (bez rankingu)</button></div></div>
+<input id="auNick" type="text" maxlength="14" placeholder="Nick (litery, cyfry, _ -)" autocomplete="username" autocapitalize="off" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPass" type="password" maxlength="40" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<input id="auPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (4 cyfry)" autocomplete="off" style="font-size:18px;text-align:center;padding:9px;border-radius:10px;border:2px solid #c9a24b;background:#0e0a06;color:#f2d98a;width:100%;margin:4px 0">
+<div id="nameErr" style="min-height:20px;color:#ff8a7a;font-size:13px;margin:6px 0"></div>
+<button class="btn" id="auLogin">Zaloguj</button><button class="btn" id="auReg">Załóż konto</button><br><button class="btn ghost" id="auGuest">Graj bez konta (bez rankingu)</button></div></div>
+<div class="ov" id="result"><div class="box" id="rbox"></div></div>
+
+<script src="js/gfx_tiles.js"></script>
+<script src="js/gfx_art.js"></script>
+<script src="js/gfx_deco.js"></script>
+<script src="js/gfx_scene.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/levels_a.js"></script>
+<script src="js/levels_b.js"></script>
+<script src="js/levels_c.js"></script>
+<script src="js/levels_x.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

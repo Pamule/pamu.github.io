@@ -1,0 +1,16 @@
+{
+  "name": "Dziesięć Kluczy",
+  "short_name": "10 Kluczy",
+  "description": "Przygodowa gra 2D: 10 poziomów zagadek, ranking czasowy.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "lang": "pl",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
