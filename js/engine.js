@@ -167,8 +167,8 @@ const Eng=(function(){
     R.objs.forEach(p=>{if(p.k==='plate'&&p.sets&&!S.f(p.sets)&&R.objs.some(c=>c.k==='crate'&&c.x===p.x&&c.y===p.y)){setF(p.sets);melody([260,330,420],.08);setTimeout(()=>say(p.msg||'Płyta kliknęła. Gdzieś w oddali coś się poruszyło...',{pose:'cheer',cap:'Mechanizm!'}),250);}});
     if(!cfg.plates||S.f(cfg.plates))return;const pl=R.objs.filter(o=>o.k==='plate');
     if(pl.length&&pl.every(p=>R.objs.some(c=>c.k==='crate'&&c.x===p.x&&c.y===p.y))){setF(cfg.plates);melody([220,180,140],.08);setTimeout(()=>say(cfg.platesMsg||'Gdzieś w skale coś zazgrzytało... Przejście zostało otwarte!',{pose:'cheer',cap:'Mechanizm!'}),250);}}
-  function wantDir(){let dx=(held.includes('right')?1:0)-(held.includes('left')?1:0),dy=(held.includes('down')?1:0)-(held.includes('up')?1:0);
-    if(!dx&&!dy){const m=Math.hypot(jv.x,jv.y);if(m>.3){const nx=jv.x/m,ny=jv.y/m;dx=Math.abs(nx)>.38?Math.sign(nx):0;dy=Math.abs(ny)>.38?Math.sign(ny):0;}}return[dx,dy];}
+ function wantDir(){let dx=(held.includes('right')?1:0)-(held.includes('left')?1:0),dy=(held.includes('down')?1:0)-(held.includes('up')?1:0);
+   if(!dx&&!dy){const m=Math.hypot(jv.x,jv.y);if(m>.3){const nx=jv.x/m,ny=jv.y/m;dx=Math.abs(nx)>.38?Math.sign(nx):0;dy=Math.abs(ny)>.38?Math.sign(ny):0;}}if(dx&&dy){if(Math.abs(jv.x)>Math.abs(jv.y))dy=0;else dx=0;}return[dx,dy];}
   function tryMove(dx,dy){
     const mv=(ax,ay,np)=>{const nx=S.x+ax,ny=S.y+ay;
       if(ax&&ay){if(blocked(nx,ny)||blocked(S.x+ax,S.y)||blocked(S.x,S.y+ay)||objAt(nx,ny,o=>o.k==='door'))return false;}
