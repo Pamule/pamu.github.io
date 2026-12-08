@@ -195,7 +195,7 @@ const Eng=(function(){
   function update(dt){if(mode==='off')return;if(toast){toast.age+=dt;if(toast.age>2.2)toast=null;}if(msg)msg.t+=dt;if(mode!=='play'||paused||overlay)return;
     if(touchOn&&innerHeight>innerWidth)return;
     if(!S.done)S.time+=dt;if(S.fade>0)S.fade=Math.max(0,S.fade-dt*3.2);if(S.cool>0)S.cool-=dt;
-    if(S.moving){S.prog+=dt*(S.diag?2:3.4);if(S.prog>=1){S.prog=1;S.moving=false;S.rx=S.x;S.ry=S.y;arrive();}else{S.rx=S.fx+(S.x-S.fx)*S.prog;S.ry=S.fy+(S.y-S.fy)*S.prog;}}
+    if(S.moving){S.prog+=dt*(S.diag?2.5:4);if(S.prog>=1){S.prog=1;S.moving=false;S.rx=S.x;S.ry=S.y;arrive();}else{S.rx=S.fx+(S.x-S.fx)*S.prog;S.ry=S.fy+(S.y-S.fy)*S.prog;}}
     else if(!msg&&!lockUI&&S.cool<=0&&!S.done){const[dx,dy]=wantDir();if(dx||dy)tryMove(dx,dy);}}
   function drawObj(o,t){const w=(o.w||1)*T,h=(o.h||1)*T,x=o.x*T,y=o.y*T,R=cur();
     switch(o.k){
