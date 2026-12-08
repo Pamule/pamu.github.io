@@ -132,10 +132,29 @@
       const j=await idp(reg?'signUp':'signInWithPassword',{email:legacy?fakeMail(mailIn):mailIn,password:legacy?pw+'#'+pin:pw,returnSecureToken:true});
       const uid=j.localId,ph=await pinHash(pin,uid);
       setSession(j,reg?nick:mailIn.split('@')[0]);
-      if(reg){try{await dbPut('/nicks/'+nickKey(nick),uid);}catch(e){SV.auth=null;save();throw new Error('BŁĄD ZAPISU NICKU: '+(e.message||String(e)));}await dbPut('/pins/'+uid,ph);}
-        await dbPut('/pins/'+uid,ph);}
-      else{let pe=null;try{pe=await jfetch(DB+'/pins/'+uid+'.json?auth='+j.idToken);}catch(e){}
-        if(pe&&pe!==ph){SV.auth=null;save();throw new Error('Zły PIN.');}if(!pe)try{await dbPut('/pins/'+uid,ph);}catch(e){}}
+      if(reg){
+        try{
+          await dbPut('/nicks/'+nickKey(nick),uid);
+          await dbPut('/pins/'+uid,ph);
+        }catch(e){
+          SV.auth=null;
+          save();
+          throw new Error('BŁĄD ZAPISU DANYCH KONTA: '+(e.message||String(e)));
+        }
+      }else{
+        let pe=null;
+        try{
+          pe=await jfetch(DB+'/pins/'+uid+'.json?auth='+j.idToken);
+        }catch(e){}
+        if(pe&&pe!==ph){
+          SV.auth=null;
+          save();
+          throw new Error('Zły PIN.');
+        }
+        if(!pe){
+          try{await dbPut('/pins/'+uid,ph);}catch(e){}
+        }
+      }
       SV.lastMail=mailIn;SV.guest=false;
       const d=await syncDown(SV.owner&&SV.owner!==uid);
       if(!reg&&d&&d.name){SV.auth.nick=d.name;}else if(!reg){SV.auth.nick=legacy?mailIn:SV.auth.nick;}
