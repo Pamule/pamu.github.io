@@ -132,7 +132,12 @@
       const j=await idp(reg?'signUp':'signInWithPassword',{email:legacy?fakeMail(mailIn):mailIn,password:legacy?pw+'#'+pin:pw,returnSecureToken:true});
       const uid=j.localId,ph=await pinHash(pin,uid);
       setSession(j,reg?nick:mailIn.split('@')[0]);
-      if(reg){try{await dbPut('/nicks/'+nickKey(nick),uid);}catch(e){try{await idp('delete',{idToken:j.idToken});}catch(x){}SV.auth=null;save();throw new Error('Ten nick jest już zajęty.');}
+      if(reg){const nk='/nicks/'+nickKey(nick);let owner=null,fail=null;
+        try{owner=await jfetch(DB+nk+'.json?auth='+j.idToken);}catch(e){fail=e;}
+        if(!fail&&owner&&owner!==uid)fail=new Error('TAKEN');
+        if(!fail)try{await dbPut(nk,uid);}catch(e){fail=e;}
+        if(fail){try{await idp('delete',{idToken:j.idToken});}catch(x){}SV.auth=null;save();
+          throw new Error(fail.message==='TAKEN'?'Ten nick jest już zajęty.':/HTTP 401|HTTP 403|Permission/i.test(fail.message)?'Baza odrzuciła zapis nicku (brak uprawnień). Opublikuj aktualne reguły z pliku firebase-rules.json w Firebase → Realtime Database → Reguły.':'Nie udało się zapisać nicku: '+fail.message);}
         await dbPut('/pins/'+uid,ph);}
       else{let pe=null;try{pe=await jfetch(DB+'/pins/'+uid+'.json?auth='+j.idToken);}catch(e){}
         if(pe&&pe!==ph){SV.auth=null;save();throw new Error('Zły PIN.');}if(!pe)try{await dbPut('/pins/'+uid,ph);}catch(e){}}
