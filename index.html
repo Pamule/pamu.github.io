@@ -90,15 +90,20 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 .rk{border:1px solid var(--line,#2a3350);border-radius:10px;margin-bottom:6px;overflow:hidden;background:rgba(255,255,255,.03)}
 .rk .hd{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.rk .hd .p{width:30px;font-weight:700;color:#f2d98a}.rk .hd .nm{flex:1;font-weight:600}.rk .hd .st{color:#9aa4c0;font-size:13px}.rk .hd b{color:#f2d98a}
 .rk.me{border-color:#f2d98a}.rk .dt{display:none;padding:4px 12px 12px}.rk.open .dt{display:block}.rk .dt table{width:100%;font-size:13px}.rk .dt td,.rk .dt th{padding:3px 6px;text-align:left}
+.hero-wrap{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.hero-prev{background:#161c2b;border:1px solid #2b3560;border-radius:14px;padding:12px;text-align:center}.hero-prev canvas{width:160px;height:192px;display:block;margin:auto}
+.money{margin-top:8px;font-size:20px;color:#8fd18f}.slot{margin-bottom:14px}.slot h3{margin:0 0 6px;font-size:14px;color:#f2d98a}.slot .sws{display:flex;gap:8px;flex-wrap:wrap}
+.cs{width:46px;height:46px;border-radius:12px;border:2px solid #3a4468;cursor:pointer;position:relative;display:flex;align-items:flex-end;justify-content:center;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;padding-bottom:2px}.cs.on{border-color:#f2d98a;box-shadow:0 0 0 2px #f2d98a55}.cs.lock::after{content:'';position:absolute;inset:0;background:rgba(10,12,20,.35);border-radius:10px}
 </style>
 </head>
 <body>
 <div id="menu">
   <header><h1>DZIESIĘĆ KLUCZY</h1><div class="sub">Przygoda · Zagadki · Ucieczka</div><div class="keys" id="keys"></div></header>
-  <nav id="nav"><button data-t="levels" class="on">Poziomy</button><button data-t="rank">Ranking</button><button data-t="journal">Dziennik</button><button data-t="opts">Opcje</button><button data-t="how">Jak grać</button></nav>
+  <nav id="nav"><button data-t="levels" class="on">Poziomy</button><button data-t="rank">Ranking</button><button data-t="hero">Postać</button><button data-t="journal">Dziennik</button><button data-t="opts">Opcje</button><button data-t="how">Jak grać</button></nav>
   <main>
     <section class="tab on" id="t-levels"><div class="grid" id="grid"></div></section>
     <section class="tab" id="t-rank"><h2>Ranking ogólny</h2><div id="rankbox"></div></section>
+    <section class="tab" id="t-hero"><h2>Twoja postać</h2><div class="hero-wrap"><div class="hero-prev"><canvas id="heroCv" width="200" height="240"></canvas><div class="money">$ <b id="heroMoney">0</b></div></div><div id="heroSlots"></div></div>
+<p style="color:var(--mut);font-size:13px">Monety ($) znajdziesz, przeszukując stojące przedmioty na planszach, oraz od przyjaznych stworków. Kupiony kolor jest Twój na stałe – możesz go zmieniać za darmo.</p></section>
     <section class="tab" id="t-journal"><h2>Dziennik wskazówek</h2><div id="jlist"></div></section>
     <section class="tab" id="t-opts">
       <h2>Opcje</h2>
@@ -115,7 +120,7 @@ canvas{display:block;image-rendering:auto;touch-action:none}
       <p><b>Telefon / tablet:</b> gra działa poziomo. Przytrzymaj kciuk po lewej stronie ekranu i przeciągaj – pojawi się joystick (ruch także po przekątnych). Po prawej: AKCJA, ? (podpowiedź), Dz. (dziennik), II (pauza).</p><p><b>Zaklinowany blok?</b> Stań przy nim, zwrócony w jego stronę, i naciśnij akcję – blok zostanie odciągnięty o jedno pole.</p>
       <p><b>Wskazówki:</b> im wyższy poziom, tym mniej podpowiedzi i droższe (kara czasowa). Poziom 10 nie ma ich wcale.</p>
       <p><b>Dziennik:</b> po ukończeniu poziomu zapisuje się w nim wskazówka do kolejnych. Bez niej nie przejdziesz niektórych zamków!</p>
-      <p><b>Znajdźki:</b> w meblach i przedmiotach (zwłaszcza przy ścianach) ukryte są drobiazgi, np. zardzewiały klucz. Które meble je kryją – za każdym razem losowo! Podejdź i naciśnij akcję. Liczą się do rankingu.</p><p><b>Ranking:</b> jeden ogólny. Punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo. Kliknij gracza, by zobaczyć jego mapy.</p>
+      <p><b>Klucze i monety:</b> w stojących przedmiotach (drzewa, głazy, beczki, stoły…) ukryte są klucze (2–3 na poziom, liczą się do rankingu) i monety $. Miejsca są losowe przy każdym podejściu. Podejdź i naciśnij akcję. Monety wydasz w zakładce Postać.</p><p><b>Stworki i zwierzęta:</b> przyjazne dają bonusy (przyspieszenie, −10 s, monety). Groźne trzeba odstraszyć odpowiednim przedmiotem.</p><p><b>Ranking:</b> jeden ogólny. Punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo. Kliknij gracza, by zobaczyć jego mapy.</p>
     </section>
   </main>
 </div>
@@ -149,11 +154,13 @@ canvas{display:block;image-rendering:auto;touch-action:none}
 <script src="js/gfx_art.js"></script>
 <script src="js/gfx_deco.js"></script>
 <script src="js/gfx_scene.js"></script>
+<script src="js/gfx_sprites.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/levels_a.js"></script>
 <script src="js/levels_b.js"></script>
 <script src="js/levels_c.js"></script>
 <script src="js/levels_x.js"></script>
+<script src="js/levels_fix.js"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 </body>

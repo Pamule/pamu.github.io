@@ -6,6 +6,10 @@
   let SV={done:{},rank:{},opts:{name:'',sound:true,touch:'auto'}};
   try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)SV=Object.assign(SV,s);SV.opts=Object.assign({name:'',sound:true,touch:'auto'},SV.opts);}catch(e){}
   delete SV.unlockAll;
+  /* ---- postać i sklep ---- */
+  const SLOTS=[['hat','Czapka',['#c0392b','#2e86de','#27ae60','#f1c40f','#8e44ad','#2d3436','#e67e22','#ecf0f1']],['top','Bluza',['#3a7ab8','#c0392b','#27ae60','#f1c40f','#8e44ad','#2d3436','#e67e22','#ecf0f1']],
+    ['pants','Spodnie',['#2a2a3a','#3b5998','#556b2f','#8b5a2b','#6c3483','#111111','#7f8c8d','#c0392b']],['shoes','Buty',['#3b2a1a','#111111','#c0392b','#2e86de','#f1c40f','#ecf0f1','#27ae60','#8e44ad']]],PRICE=[0,3,3,4,5,6,8,10];
+  let heroT=null;SV.money=SV.money||0;SV.own=SV.own||{};SV.look=SV.look||{};SLOTS.forEach(([k,,c])=>{SV.own[k]=SV.own[k]||[c[0]];SV.look[k]=SV.look[k]||c[0];});window.G.look=SV.look;
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV));}catch(e){}};
   if(!SV.uid){SV.uid=Array.from({length:20},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[Math.random()*36|0]).join('');save();}
   /* ---- ranking online (Firebase Realtime Database przez REST) ---- */
@@ -22,7 +26,7 @@
     try{const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEYAPI,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)});const j=await r.json();
       if(!r.ok)throw 0;a.it=j.id_token;a.rt=j.refresh_token;a.exp=Date.now()+(+j.expires_in||3600)*1000;save();return a.it;}catch(e){return null;}}
   const meUid=()=>SV.auth?SV.auth.uid:null;
-  /* punkty za poziom: 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo względem czasu wzorcowego (par) */
+  /* punkty za poziom: 500 za ukończenie + 100 za każdy klucz + do 500 za tempo względem czasu wzorcowego (par) */
   const calcPts=(l,total,finds)=>500+100*finds+Math.round(500*Math.max(0,Math.min(1,1-total/(2*(l.par||600)))));
   const myName=()=>((SV.auth?SV.auth.nick:(SV.opts.name||'Gracz')).trim()||'Gracz').slice(0,14);
   function migrate(){let ch=false;LV.forEach(l=>{const d=SV.done[l.id];if(d&&d.pts===undefined){d.pts=calcPts(l,d.best||l.par*2,0);d.finds=0;d.fmax=0;d.secs=d.best;ch=true;}});if(ch)save();}
@@ -43,7 +47,8 @@
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   let curLevel=0;
 
-  function showTab(t){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  function showTab(t){clearInterval(heroT);if(t==='hero'){renderHero();heroT=setInterval(drawHero,120);}
+    document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
     document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
     if(t==='rank')renderRank();if(t==='journal')renderJournal();if(t==='levels')renderLevels();}
   document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
@@ -58,9 +63,9 @@
       if(ok)el.onclick=()=>startLevel(i);else el.onclick=()=>{};g.appendChild(el);});}
   function rankRow(r,i,me){const lv=r.lv||{};const det=LV.filter(l=>lv[l.id]).map(l=>{const x=lv[l.id];return '<tr><td>'+l.id+'. '+esc(l.name)+'</td><td>'+fmt(x.t)+'</td><td>'+x.h+'</td><td>'+x.f+'/'+x.m+'</td><td>'+x.p+'</td></tr>';}).join('');
     return '<div class="rk'+(me?' me':'')+'"><div class="hd"><span class="p">'+(i>=0?i+1:'–')+'</span><span class="nm">'+esc(r.name)+(me?' (ty)':'')+'</span><span class="st">🔑 '+(r.finds||0)+' · '+(r.done||0)+'/10</span><b>'+r.pts+' pkt</b></div>'+
-      '<div class="dt">'+(det?'<table><tr><th>Mapa</th><th>Czas</th><th>Podp.</th><th>Znajdźki</th><th>Pkt</th></tr>'+det+'</table>':'<div class="empty">Brak ukończonych map.</div>')+'</div></div>';}
+      '<div class="dt">'+(det?'<table><tr><th>Mapa</th><th>Czas</th><th>Podp.</th><th>Klucze</th><th>Pkt</th></tr>'+det+'</table>':'<div class="empty">Brak ukończonych map.</div>')+'</div></div>';}
   function renderRank(){const box=$('rankbox'),mine=profile();
-    const foot='<p style="color:var(--mut);font-size:12px;margin-top:14px">Punkty za mapę: 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo (czas gry z karami za podpowiedzi). Liczy się najlepszy wynik na każdej mapie. Kliknij gracza, aby zobaczyć jego mapy.</p>';
+    const foot='<p style="color:var(--mut);font-size:12px;margin-top:14px">Punkty za mapę: 500 za ukończenie + 100 za każdy klucz + do 500 za tempo (czas gry z karami za podpowiedzi). Liczy się najlepszy wynik na każdej mapie. Kliknij gracza, aby zobaczyć jego mapy.</p>';
     const bind=()=>box.querySelectorAll('.rk .hd').forEach(h=>h.onclick=()=>h.parentNode.classList.toggle('open'));
     const local=note=>{box.innerHTML='<div class="empty" style="margin-bottom:10px">'+note+'</div>'+rankRow(mine,-1,true)+foot;bind();};
     if(!DB){local('Ranking lokalny (tylko to urządzenie).');return;}
@@ -80,7 +85,12 @@
   function leaveOrient(){try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock();}catch(x){}}
   function startLevel(i){if(!loggedIn()){askLogin(()=>startLevel(i));return;}curLevel=i;enterFS();$('menu').classList.add('hide');$('stage').classList.add('on');$('result').classList.remove('on');
     Eng.setOpts({sound:SV.opts.sound,touch:SV.opts.touch});
-    Eng.start(LV[i],{onWin:res=>win(i,res),journal:()=>journalHTML(LV[i].id)});}
+    Eng.start(LV[i],{onWin:res=>win(i,res),journal:()=>journalHTML(LV[i].id),money:()=>SV.money,onMoney:d=>{SV.money+=d;save();}});}
+  function drawHero(){const cv=$('heroCv');if(!cv||!window.Sprite||!Sprite.hero)return;const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(4,0,0,4,20,60);const t=performance.now()/1000;Sprite.hero(c,'down',0,false,SV.look,t);c.setTransform(1,0,0,1,0,0);}
+  function renderHero(){$('heroMoney').textContent=SV.money;const box=$('heroSlots');box.innerHTML='';
+    SLOTS.forEach(([k,nm,cols])=>{const d=document.createElement('div');d.className='slot';d.innerHTML='<h3>'+nm+'</h3><div class="sws"></div>';const sw=d.querySelector('.sws');
+      cols.forEach((col,i)=>{const own=SV.own[k].includes(col),b=document.createElement('div');b.className='cs'+(SV.look[k]===col?' on':'')+(own?'':' lock');b.style.background=col;b.textContent=own?'':PRICE[i]+'$';b.title=own?'Załóż':'Kup za '+PRICE[i]+' $';
+        b.onclick=()=>{if(!own){if(SV.money<PRICE[i]){b.textContent='brak';setTimeout(()=>renderHero(),700);return;}SV.money-=PRICE[i];SV.own[k].push(col);}SV.look[k]=col;save();renderHero();};sw.appendChild(b);});box.appendChild(d);});drawHero();}
   function toMenu(){Eng.stop();leaveOrient();$('stage').classList.remove('on');$('menu').classList.remove('hide');$('result').classList.remove('on');showTab('levels');}
   function win(i,res){const l=LV[i],prev=SV.done[l.id],finds=res.finds||0,pts=calcPts(l,res.total,finds),
       better=!prev||prev.pts===undefined||pts>prev.pts,best=prev?Math.min(prev.best,res.total):res.total;
@@ -89,10 +99,10 @@
     const last=i===LV.length-1,tot=profile();
     $('rbox').innerHTML='<div class="big">'+(last?'WYGRAŁEŚ!':'Poziom ukończony!')+'</div><div style="color:#f2d98a;margin-bottom:10px">'+l.id+'. '+esc(l.name)+'</div>'+
       '<div class="row"><span>Czas gry</span><b>'+fmt(res.secs)+'</b></div><div class="row"><span>Podpowiedzi</span><b>'+res.hints+(res.penalty?' (+'+res.penalty+' s)':'')+'</b></div>'+
-      '<div class="row"><span>Czas końcowy</span><b>'+fmt(res.total)+'</b></div><div class="row"><span>Znajdźki</span><b>'+finds+'/'+(res.fmax||0)+'</b></div>'+
+      '<div class="row"><span>Czas końcowy</span><b>'+fmt(res.total)+'</b></div><div class="row"><span>Klucze</span><b>'+finds+'/'+(res.fmax||0)+'</b></div>'+
       '<div class="row"><span>Punkty</span><b>'+pts+(better&&prev?' ★ rekord':'')+'</b></div><div class="row"><span>Suma punktów</span><b>'+tot.pts+'</b></div>'+
       (l.secret?'<div class="note" style="text-align:left;margin-top:14px"><small>Nowy wpis w Dzienniku</small><b>'+esc(l.secret.t)+'</b><br>'+esc(l.secret.x)+'</div>':'')+
-      (res.fmax&&finds<res.fmax?'<p style="color:#9aa4c0;font-size:13px">Nie znalazłeś wszystkich znajdźek – szukaj w meblach przy ścianach!</p>':'')+
+      (res.fmax&&finds<res.fmax?'<p style="color:#9aa4c0;font-size:13px">Nie znalazłeś wszystkich kluczy – przeszukuj stojące przedmioty!</p>':'')+
       (last?'<p style="color:#f2d98a">Zebrałeś wszystkie klucze. Dziękuję za grę!</p>':'')+
       '<div style="margin-top:12px">'+(last?'':'<button class="btn" id="rNext">Następny poziom</button>')+'<button class="btn ghost" id="rAgain">Zagraj jeszcze raz</button><button class="btn ghost" id="rMenu">Menu</button></div>';
     $('result').classList.add('on');

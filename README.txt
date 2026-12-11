@@ -26,8 +26,11 @@ ZASADY
   - Ukończenie poziomu odblokowuje następny.
   - Im wyższy poziom, tym mniej podpowiedzi i większa kara czasowa. Poziom 10 nie ma ich wcale.
   - Poziomy są coraz dłuższe: łańcuchy mechanizmów (blok -> płyta -> dźwignia -> przyciski -> ...).
-  - W meblach (głównie przy ścianach) ukryte są ZNAJDŹKI – losowe przy każdym podejściu.
-  - JEDEN ranking ogólny: punkty za mapę = 500 za ukończenie + 100 za każdą znajdźkę + do 500 za tempo.
-    Kliknięcie gracza pokazuje jego mapy, czasy i znajdźki.
+  - W meblach i przedmiotach stojących ukryte są KLUCZE (2–3 na poziom) oraz monety $ – losowe przy każdym podejściu.
+  - Za $ kupisz kolory czapki, bluzy, spodni i butów w zakładce Postać (zapis tylko na danym urządzeniu).
+  - Dzikie zwierzęta blokują przejścia: wilk, niedźwiedź, dzik, wąż – trzeba mieć kij, rybę, mięso itp. (ze skrzyń).
+  - Przyjazne zwierzątka (królik, wróżka, motyl) dają przyspieszenie, -10 s lub więcej $. Czasowe kraty zamykają się po kilku sekundach!
+  - JEDEN ranking ogólny: punkty za mapę = 500 za ukończenie + 100 za każdy klucz + do 500 za tempo.
+    Kliknięcie gracza pokazuje jego mapy, czasy i klucze.
   - Po każdym poziomie dostajesz wpis w Dzienniku (zakładka Dziennik / klawisz J).
     Niektóre zamki w kolejnych poziomach wymagają wskazówek z poprzednich.
